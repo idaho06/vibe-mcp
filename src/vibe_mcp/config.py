@@ -28,7 +28,7 @@ class Config:
     sandbox_cmd: str = "vibe-sandbox"
     data_dir: Path = field(default_factory=_default_data_dir)
     max_turns: int = 200
-    time_limit: int = 1200
+    time_limit: int = 1800
     max_price: float = 0
     max_message_chars: int = 3000
     max_diff_bytes: int = 20000

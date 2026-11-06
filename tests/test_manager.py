@@ -93,7 +93,7 @@ async def test_submit_validation_and_budget_defaults(make_manager, cfg) -> None:
     assert mgr.jobs == {}
 
     default = mgr.submit(spec())
-    assert (default.max_turns, default.time_limit, default.max_price) == (200, 1200, 0)
+    assert (default.max_turns, default.time_limit, default.max_price) == (200, 1800, 0)
     custom = mgr.submit(spec(), max_turns=5, time_limit=30, max_price=0.2, scope=["src/"])
     assert (custom.max_turns, custom.time_limit, custom.max_price) == (5, 30, 0.2)
     assert custom.scope == ("src",)

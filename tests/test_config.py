@@ -15,7 +15,7 @@ def test_missing_file_gives_defaults(tmp_path: Path) -> None:
     cfg = load(tmp_path / "nope.toml")
     assert cfg == Config(data_dir=Path.home() / ".local/share/vibe-mcp")
     assert cfg.isolation == "worktree"
-    assert (cfg.max_concurrent, cfg.max_turns, cfg.time_limit, cfg.max_price) == (3, 200, 1200, 0)
+    assert (cfg.max_concurrent, cfg.max_turns, cfg.time_limit, cfg.max_price) == (3, 200, 1800, 0)
     assert cfg.model == "mistral-large-4"
     assert cfg.sandbox_cmd == "vibe-sandbox"
     assert cfg.max_message_chars == 3000  # fits a fan-out review of about eight findings

@@ -36,7 +36,7 @@ def test_build_command_defaults(tmp_path: Path) -> None:
         "--max-turns",
         "200",
         "--time-limit",
-        "1200",
+        "1800",
         "--output",
         "streaming",
     ]

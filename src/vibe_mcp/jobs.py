@@ -53,7 +53,7 @@ class Job:
     base_job: str | None = None
     base_ref: str | None = None  # resolved when the job starts
     max_turns: int = 200
-    time_limit: int = 1200
+    time_limit: int = 1800
     max_price: float = 0
     # queued running | finished limit failed cancelled lost | applied discarded
     state: str = "queued"
