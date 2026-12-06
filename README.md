@@ -338,8 +338,10 @@ first, then say exactly what to work on in the spec: "simplify the changes in `H
 Every job pays Vibe's fixed per-session overhead, and a skill adds its own text (about 400 to 600
 tokens for the shipped ones). In tests with Vibe 3.1.0 and `mistral-large-4` on a 45-line change, using
 larger skills than the shipped ones, a review cost about $0.02 to $0.03 and a cleanup $0.04 to $0.06.
-Vibe's cost report may not include subagents, so treat figures as lower bounds, and check
-`vibe-mcp stats` on your own work.
+Vibe's cost report leaves out subagents (checked with Vibe 3.2.1: a run reported $0.032 while its
+one subagent spent another $0.015), so treat figures for skills that spawn subagents as lower
+bounds, and check `vibe-mcp stats` on your own work. Vibe's help says its
+`--max-price` cap does count them.
 
 ## Configuration
 
