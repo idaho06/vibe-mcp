@@ -12,7 +12,7 @@ from pathlib import Path
 from vibe_mcp.config import Config
 
 MIN_GIT = (2, 22)
-TESTED_VIBE = "3.1"
+TESTED_VIBE = ("3.1", "3.2")  # major.minor series tried against the real model
 _INSTALL_VIBE = "install it with `uv tool install mistral-vibe`"
 
 
@@ -98,11 +98,13 @@ def run_checks(
     else:
         done = _run(run, [vibe, "--version"])
         text = done.stdout.strip() if _succeeded(done) else ""
+        version = text.split()[-1] if text else ""
+        tried = " and ".join(f"{v}.x" for v in TESTED_VIBE)
         add(
             "vibe",
-            TESTED_VIBE in text,
+            version.startswith(tuple(f"{v}." for v in TESTED_VIBE)),
             text,
-            f"{text or 'vibe --version failed'}: only tested with Vibe {TESTED_VIBE}.x",
+            f"{text or 'vibe --version failed'}: only tested with Vibe {tried}",
             "warn",
         )
 

@@ -15,8 +15,8 @@ reviews while a cheaper one writes the code.
 > jobs, apply, conflict report, cancel (no processes left behind), writes outside the worktree,
 > and serial chaining. It has also been used from a live Claude Code session on Linux: the server
 > served the repo Claude Code was started in, the keyring login reached the jobs, and a cleanup, a
-> review, `vibe_apply` and a four-minute job all worked. Only Vibe 3.1.x and `mistral-large-4` have
-> been tried.
+> review, `vibe_apply` and a four-minute job all worked. Only Vibe 3.1.x and 3.2.x (real jobs on
+> 3.2.0) and `mistral-large-4` have been tried.
 
 ## Requirements
 
@@ -31,8 +31,8 @@ reviews while a cheaper one writes the code.
 | for the keyring login: **`xdg-dbus-proxy`** and a running **Secret Service** (gnome-keyring, KeePassXC, KWallet) | the sandbox reaches the keyring through a filtered D-Bus proxy; `DBUS_SESSION_BUS_ADDRESS` must reach the server (often missing over SSH or in tmux; use the API key there) | `vibe-mcp doctor` |
 | **`python3`** on the PATH | the reference sandbox uses it to read Vibe's export | |
 
-Only Vibe 3.1.x has been tested. On the common distros the packages are called `bubblewrap` and
-`xdg-dbus-proxy`.
+Only Vibe 3.1.x and 3.2.x have been tested. On the common distros the packages are called
+`bubblewrap` and `xdg-dbus-proxy`.
 
 ## Install
 

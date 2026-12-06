@@ -87,7 +87,8 @@ def test_a_healthy_machine_passes_every_check(tmp_path: Path) -> None:
         ({"bwrap_ok": False}, "bwrap", "fail", "namespaces"),
         ({"missing": ("vibe-sandbox",)}, "sandbox", "fail", "contrib/vibe-sandbox"),
         ({"missing": ("vibe",)}, "vibe", "fail", "uv tool install mistral-vibe"),
-        ({"vibe_version": "vibe 4.0.0"}, "vibe", "warn", "3.1"),
+        ({"vibe_version": "vibe 4.0.0"}, "vibe", "warn", "3.1.x and 3.2.x"),
+        ({"vibe_version": "vibe 3.10.0"}, "vibe", "warn", "3.1.x and 3.2.x"),
         ({"drop_dirs": (".vibe",)}, "sandbox paths", "fail", "vibe --setup"),
         ({"drop_dirs": (".local/share/uv",)}, "sandbox paths", "fail", "uv tool install"),
         ({"dbus": False}, "auth", "fail", "DBUS_SESSION_BUS_ADDRESS"),
@@ -103,6 +104,12 @@ def test_each_problem_is_reported_with_a_fix(
     check = by_name(run_checks(**make_world(tmp_path, **world)))[name]
     assert check.status == status
     assert fragment in check.detail
+
+
+@pytest.mark.parametrize("version", ["vibe 3.1.0", "vibe 3.2.1"])
+def test_tested_vibe_versions_pass(tmp_path: Path, version: str) -> None:
+    check = by_name(run_checks(**make_world(tmp_path, vibe_version=version)))["vibe"]
+    assert check.status == "ok"
 
 
 def test_an_api_key_makes_the_keyring_requirements_moot(tmp_path: Path) -> None:
