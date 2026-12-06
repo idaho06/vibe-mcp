@@ -436,6 +436,9 @@ class Manager:
             else:
                 label = job.title or job.spec.strip().splitlines()[0][:72]
                 job.commit = await gitops.commit_all(worktree, f"vibe {job.id}: {label}")
+                if job.commit is None:  # nothing left to commit, but Vibe may have committed itself
+                    tip = await gitops.head(worktree)
+                    job.commit = tip if tip != base_sha else None
             if await self._main_state() != before:
                 warnings.append(_GUARD_WARNING)
             job.warning = "; ".join(warnings) or None

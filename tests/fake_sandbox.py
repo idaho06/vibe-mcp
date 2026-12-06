@@ -4,6 +4,7 @@ The task file (--prompt-file) may hold a JSON directive; anything else is a plai
 Directive keys (all optional):
   write {path: text}  files to create in the cwd (one streamed "effect" each)
   delete [path]       files to remove
+  commit message      commit everything in the cwd itself (as Vibe sometimes does)
   sleep seconds       pause before the final message
   message text        final assistant message (default "Done.")
   exit code           exit status (default 0)
@@ -80,6 +81,10 @@ def main(argv: list[str]) -> int:
     for name in directive.get("delete", []):
         Path(name).unlink()
         emit(effect(f"Deleting {name}"))
+    if message := directive.get("commit"):
+        ident = ["-c", "user.name=fake", "-c", "user.email=fake@localhost"]
+        subprocess.run(["git", "add", "-A"], check=True)
+        subprocess.run(["git", *ident, "commit", "-q", "-m", message], check=True)
     if size := directive.get("huge_line"):
         emit(effect("Reading big file", output={"content": "x" * size}))
 

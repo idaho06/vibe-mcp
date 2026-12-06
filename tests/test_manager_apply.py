@@ -32,6 +32,16 @@ async def test_apply_stages_the_changes_without_committing(make_manager, repo: P
     assert jobs.load(job.run_dir).state == "applied"
 
 
+async def test_work_vibe_committed_itself_is_kept_and_applied(make_manager, repo: Path) -> None:
+    mgr = make_manager()
+    job = mgr.submit(spec(write={"new.py": "x = 1\n"}, commit="vibe's own commit"))
+    await finish(mgr, job)
+    assert job.commit and job.commit != job.base_ref
+
+    assert await mgr.apply(job.id) == []
+    assert sh("git", "diff", "--cached", "--name-only", cwd=repo).split() == ["new.py"]
+
+
 async def test_apply_of_a_job_with_no_changes_just_closes_it(make_manager, repo: Path) -> None:
     mgr = make_manager()
     job = mgr.submit(spec())
