@@ -157,6 +157,20 @@ async def test_submit_with_a_skill_and_the_error_for_a_wrong_name(
     assert "unknown skill 'simplyfy'" in error and "available: simplify" in error
 
 
+async def test_vibe_submit_accepts_a_thinking_level_and_passes_it_to_vibe(
+    client: Client, cfg: Config
+) -> None:
+    tools = (await client.list_tools()).tools
+    submit = next(t for t in tools if t.name == "vibe_submit")
+    assert "thinking" in submit.input_schema["properties"]
+
+    job_id = await submit_and_finish(client, {"message": "ok"}, thinking="high")
+    argv = json.loads((cfg.data_dir / "runs" / f"vibe-run.{job_id}" / "argv.json").read_text())
+    assert "--thinking=high" in argv["args"]
+
+    assert "thinking" in await call_error(client, "vibe_submit", spec="x", thinking="-x")
+
+
 async def test_a_fanout_skill_through_the_mcp_looks_like_one_job(
     client: Client, repo: Path
 ) -> None:

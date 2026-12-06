@@ -73,6 +73,16 @@ def test_load_tolerates_unknown_and_missing_keys(tmp_path: Path) -> None:
     assert load(job.run_dir).title == ""
 
 
+def test_thinking_round_trips_and_an_old_job_file_without_it_loads_as_empty(tmp_path: Path) -> None:
+    job = make(tmp_path, thinking="high")
+    job.save()
+    assert load(job.run_dir).thinking == "high"
+    data = json.loads((job.run_dir / "job.json").read_text())
+    del data["thinking"]  # a job.json written before the thinking option existed
+    (job.run_dir / "job.json").write_text(json.dumps(data))
+    assert load(job.run_dir).thinking == ""
+
+
 def test_repo_defaults_to_none(tmp_path: Path) -> None:
     job = make(tmp_path)
     job.save()

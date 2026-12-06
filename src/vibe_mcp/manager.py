@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import logging
+import re
 import time
 from collections.abc import Iterable
 from pathlib import Path
@@ -71,6 +72,7 @@ class Manager:
         time_limit: int | None = None,
         max_price: float | None = None,
         skill: str | None = None,
+        thinking: str | None = None,
     ) -> Job:
         """Queue a job and start it right away if a slot is free."""
         if not spec.strip():
@@ -98,6 +100,13 @@ class Manager:
             raise ManagerError(f"time_limit must be >= 1, got {time_limit}")
         if max_price < 0:
             raise ManagerError(f"max_price must be >= 0, got {max_price}")
+        if thinking is None:
+            thinking = self.cfg.thinking
+        elif thinking.startswith("-") or re.fullmatch(r"[A-Za-z0-9_-]+", thinking) is None:
+            # a leading '-' would read as another flag on Vibe's command line
+            raise ManagerError(
+                f"thinking must match [A-Za-z0-9_-]+ and not start with '-', got {thinking!r}"
+            )
 
         if fan:
             if base_job is not None:
@@ -111,6 +120,7 @@ class Manager:
                 title=title.strip(),
                 scope=job_scope,
                 limits=(max_turns, time_limit, max_price),
+                thinking=thinking,
             )
 
         job_id = new_id(self.jobs)
@@ -127,6 +137,7 @@ class Manager:
             max_turns=max_turns,
             time_limit=time_limit,
             max_price=max_price,
+            thinking=thinking,
         )
         return self.enqueue(job)
 
@@ -141,6 +152,7 @@ class Manager:
         title: str,
         scope: tuple[str, ...],
         limits: tuple[int, int, float],
+        thinking: str,
     ) -> Job:
         """Queue one read-only reviewer per angle plus the merge job; return the merge job."""
         try:
@@ -162,6 +174,7 @@ class Manager:
             max_turns=max_turns,
             time_limit=time_limit,
             max_price=max_price,
+            thinking=thinking,
             base_ref=base,
             readonly=fan.readonly,
         )

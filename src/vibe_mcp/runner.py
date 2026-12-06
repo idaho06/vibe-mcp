@@ -50,6 +50,8 @@ def build_command(job: Job, cfg: Config) -> list[str]:
     ]
     if job.max_price > 0:
         cmd += ["--max-price", str(job.max_price)]
+    if job.thinking:
+        cmd.append(f"--thinking={job.thinking}")
     return [*cmd, "--output", "streaming"]
 
 

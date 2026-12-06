@@ -1,6 +1,7 @@
 """Configuration: a frozen dataclass loaded from a TOML file, validated strictly."""
 
 import os
+import re
 import tomllib
 from dataclasses import dataclass, field, fields
 from pathlib import Path, PurePosixPath
@@ -30,6 +31,7 @@ class Config:
     max_turns: int = 200
     time_limit: int = 1800
     max_price: float = 0
+    thinking: str = ""  # passed to Vibe's --thinking as written; empty = do not pass the flag
     max_message_chars: int = 3000
     max_diff_bytes: int = 20000
     context_files: tuple[str, ...] = ()  # repo files whose text is put in front of every task
@@ -57,6 +59,9 @@ def _check(key: str, value: object) -> object:
     elif key == "max_price":
         if isinstance(value, bool) or not isinstance(value, int | float) or value < 0:
             raise ConfigError(f"{key} must be a number >= 0, got {value!r}")
+    elif key == "thinking":
+        if not isinstance(value, str) or re.fullmatch(r"[A-Za-z0-9_-]*", value) is None:
+            raise ConfigError(f"{key} must be a string matching [A-Za-z0-9_-]*, got {value!r}")
     elif key in _STRINGS:
         if not isinstance(value, str) or not value:
             raise ConfigError(f"{key} must be a non-empty string, got {value!r}")

@@ -55,6 +55,7 @@ class Job:
     max_turns: int = 200
     time_limit: int = 1800
     max_price: float = 0
+    thinking: str = ""  # Vibe's --thinking level; empty = the flag is not passed
     # queued running | finished limit failed cancelled lost | applied discarded
     state: str = "queued"
     created_at: float = field(default_factory=time.time)

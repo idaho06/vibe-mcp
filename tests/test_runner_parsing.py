@@ -51,6 +51,14 @@ def test_build_command_uses_job_budgets_and_optional_price(tmp_path: Path) -> No
     assert "--max-price" not in build_command(make_job(tmp_path), Config())
 
 
+def test_build_command_passes_the_thinking_level_and_omits_it_by_default(tmp_path: Path) -> None:
+    cmd = build_command(make_job(tmp_path, thinking="high"), Config())
+    assert "--thinking=high" in cmd
+    assert cmd[cmd.index("--thinking=high") + 1] == "--output"  # before --output streaming
+    plain = build_command(make_job(tmp_path), Config())
+    assert not any(arg.startswith("--thinking") for arg in plain)
+
+
 def test_build_command_splits_a_sandbox_command_with_arguments(tmp_path: Path) -> None:
     cmd = build_command(make_job(tmp_path), Config(sandbox_cmd="python '/my dir/fake.py'"))
     assert cmd[:2] == ["python", "/my dir/fake.py"]

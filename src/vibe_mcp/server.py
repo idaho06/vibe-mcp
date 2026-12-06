@@ -75,6 +75,7 @@ def build_server(cfg: Config | None = None, cwd: Path | None = None) -> MCPServe
         time_limit: int | None = None,
         max_price: float | None = None,
         skill: str | None = None,
+        thinking: str | None = None,
     ) -> str:
         """Queue a coding task for Mistral Vibe (a cheaper model) in an isolated git worktree.
 
@@ -82,12 +83,14 @@ def build_server(cfg: Config | None = None, cwd: Path | None = None) -> MCPServe
         skill: name of a Vibe skill (.vibe/skills/<name>/SKILL.md in the repo or ~) to follow.
         A skill folder with angles/ runs parallel read-only reviewers, then a merge job: you get
         the merge job's id.
+        thinking: model thinking level (off, low, medium, high, max...); omit = config default;
+        only matters for models that list several levels.
         scope: repo-relative paths the task may touch; jobs with overlapping scopes run one
         after another (omit = whole repo). base_job: build on another job's result.
         Returns at once. Then: vibe_wait, vibe_result, vibe_apply.
         """
         job = holder["manager"].submit(
-            spec, title, scope, base_job, max_turns, time_limit, max_price, skill
+            spec, title, scope, base_job, max_turns, time_limit, max_price, skill, thinking=thinking
         )
         return status_line(job)
 

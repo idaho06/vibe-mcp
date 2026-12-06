@@ -170,6 +170,16 @@ async def test_the_group_cost_is_recorded_and_shown(make_manager, repo: Path) ->
     assert "reviewers: 2 jobs, $0.0500 (merge $0.0500, total $0.1000)" in text
 
 
+async def test_a_fanout_passes_thinking_to_every_reviewer_and_the_merge_job(
+    make_manager, repo: Path
+) -> None:
+    team_skill(repo)
+    mgr = make_manager()
+    merge = mgr.submit(TASK, skill="team", thinking="xhigh")
+    assert merge.thinking == "xhigh"
+    assert all(r.thinking == "xhigh" for r in reviewers_of(mgr, merge))
+
+
 async def test_project_context_reaches_every_reviewer(make_manager, repo: Path) -> None:
     team_skill(repo)
     (repo / "AGENTS.md").write_text("House rules.\n")

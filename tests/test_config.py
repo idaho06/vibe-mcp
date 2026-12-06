@@ -33,6 +33,11 @@ def test_overrides_and_tilde_expansion(tmp_path: Path) -> None:
     assert cfg.data_dir == Path.home() / "vm"
 
 
+def test_thinking_defaults_to_empty_and_loads_a_level(tmp_path: Path) -> None:
+    assert load(tmp_path / "nope.toml").thinking == ""
+    assert load(write(tmp_path, 'thinking = "max"\n')).thinking == "max"
+
+
 def test_serial_forces_one_concurrent_job(tmp_path: Path) -> None:
     cfg = load(write(tmp_path, 'isolation = "serial"\nmax_concurrent = 5\n'))
     assert cfg.concurrency == 1
@@ -54,6 +59,8 @@ def test_env_var_selects_config_path(tmp_path: Path, monkeypatch: pytest.MonkeyP
         ("max_turns = 0\n", "max_turns"),
         ("max_concurrent = 0\n", "max_concurrent"),
         ("max_price = -1\n", "max_price"),
+        ('thinking = "a b"\n', "thinking"),
+        ("thinking = 3\n", "thinking"),
         ('isolation = "chaos"\n', "isolation"),
         ("model = 3\n", "model"),
         ("this is not toml\n", "config.toml"),

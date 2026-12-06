@@ -121,7 +121,7 @@ def build(tmp_path: Path, **overrides) -> list[Job]:
         merge_preamble="## Skill: team\n\nMerge.\n\n---\n\n## Task\n\n",
         spec="Simplify HEAD~1..HEAD",
         title="cleanup", scope=("src",), max_turns=40, time_limit=300, max_price=0.2,
-        base_ref="1" * 40, readonly=False,
+        thinking="high", base_ref="1" * 40, readonly=False,
     )  # fmt: skip
     return fanout.build(**{**args, **overrides})
 
@@ -154,3 +154,8 @@ def test_build_makes_the_merge_job_depend_on_all_reviewers(tmp_path: Path) -> No
 def test_build_puts_the_project_context_into_every_reviewer(tmp_path: Path) -> None:
     *reviewers, _ = build(tmp_path, context="## Project context: AGENTS.md\n\nrules\n\n---\n\n")
     assert all("## Project context: AGENTS.md" in r.preamble for r in reviewers)
+
+
+def test_build_gives_every_reviewer_and_the_merge_job_the_thinking_level(tmp_path: Path) -> None:
+    *reviewers, merge = build(tmp_path, thinking="max")
+    assert all(j.thinking == "max" for j in (*reviewers, merge))

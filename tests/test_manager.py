@@ -88,15 +88,35 @@ async def test_submit_validation_and_budget_defaults(make_manager, cfg) -> None:
         mgr.submit(spec(), time_limit=0)
     with pytest.raises(ManagerError, match="max_price"):
         mgr.submit(spec(), max_price=-1)
+    with pytest.raises(ManagerError, match="thinking"):
+        mgr.submit(spec(), thinking="-x")
+    with pytest.raises(ManagerError, match="thinking"):
+        mgr.submit(spec(), thinking="a b")
+    with pytest.raises(ManagerError, match="thinking"):
+        mgr.submit(spec(), thinking="")
     with pytest.raises(ManagerError, match="unknown job"):
         mgr.submit(spec(), base_job="ffffff")
     assert mgr.jobs == {}
 
     default = mgr.submit(spec())
     assert (default.max_turns, default.time_limit, default.max_price) == (200, 1800, 0)
-    custom = mgr.submit(spec(), max_turns=5, time_limit=30, max_price=0.2, scope=["src/"])
-    assert (custom.max_turns, custom.time_limit, custom.max_price) == (5, 30, 0.2)
+    assert default.thinking == ""
+    custom = mgr.submit(
+        spec(), max_turns=5, time_limit=30, max_price=0.2, scope=["src/"], thinking="high"
+    )
+    assert (custom.max_turns, custom.time_limit, custom.max_price, custom.thinking) == (
+        5,
+        30,
+        0.2,
+        "high",
+    )
     assert custom.scope == ("src",)
+
+
+async def test_submit_defaults_thinking_to_the_config_value(make_manager) -> None:
+    mgr = make_manager(thinking="low")
+    assert mgr.submit(spec()).thinking == "low"
+    assert mgr.submit(spec(), thinking="max").thinking == "max"
 
 
 async def test_concurrency_limit(make_manager) -> None:

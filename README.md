@@ -87,7 +87,7 @@ Read `contrib/vibe-sandbox` before you rely on it: it decides what Vibe can see 
 
 | Tool | Purpose |
 |---|---|
-| `vibe_submit(spec, title?, scope?, base_job?, max_turns?, time_limit?, max_price?, skill?)` | Queue a task and return its job id at once. `spec` must be complete and self-contained: Vibe sees neither the chat nor your project docs. `skill` names a skill whose instructions go in front of the task (see [Skills](#skills-and-project-context)). |
+| `vibe_submit(spec, title?, scope?, base_job?, max_turns?, time_limit?, max_price?, skill?, thinking?)` | Queue a task and return its job id at once. `spec` must be complete and self-contained: Vibe sees neither the chat nor your project docs. `skill` names a skill whose instructions go in front of the task (see [Skills](#skills-and-project-context)). `thinking` sets Vibe's `--thinking` level for the job. |
 | `vibe_wait(job_ids?, timeout=120, wait_all=false)` | Block until any (or all) of the jobs end, or `timeout` seconds pass. `timeout=0` is a status check. Default: all active jobs. |
 | `vibe_result(job_id, diff=false, full=false)` | Vibe's own summary (unverified), diffstat, added files, scope violations, tokens, cost. `diff=true` adds the capped diff. A summary longer than `max_message_chars` is cut at a line boundary with a count of what was left out; `full=true` returns all of it. |
 | `vibe_cancel(job_id)` | Cancel a queued job or kill a running one. Its worktree is kept. |
@@ -356,6 +356,7 @@ wrong types are rejected at startup.
 | `max_turns` | `200` | default per-job turn budget (per-call override) |
 | `time_limit` | `1800` | default per-job time limit in seconds (per-call override) |
 | `max_price` | `0` | default per-job price cap in dollars; 0 = no cap |
+| `thinking` | `""` | default thinking level passed to Vibe's `--thinking`; empty = the model's default. Only matters for models that list several levels |
 | `max_message_chars` | `3000` | cap on Vibe's final message in results |
 | `max_diff_bytes` | `20000` | cap on the diff in results |
 | `context_files` | `[]` | repo files whose text is put in front of every task (see [Skills](#skills-and-project-context)) |
