@@ -171,6 +171,31 @@ async def test_vibe_submit_accepts_a_thinking_level_and_passes_it_to_vibe(
     assert "thinking" in await call_error(client, "vibe_submit", spec="x", thinking="-x")
 
 
+async def test_vibe_submit_accepts_a_model_and_passes_it_to_vibe(
+    client: Client, cfg: Config
+) -> None:
+    tools = (await client.list_tools()).tools
+    submit = next(t for t in tools if t.name == "vibe_submit")
+    assert "model" in submit.input_schema["properties"]
+
+    job_id = await submit_and_finish(client, {"message": "ok"}, model="mistral-5-flash")
+    argv = json.loads((cfg.data_dir / "runs" / f"vibe-run.{job_id}" / "argv.json").read_text())
+    assert argv["opts"]["--model"] == "mistral-5-flash"
+
+    assert "model" in await call_error(client, "vibe_submit", spec="x", model="-x")
+
+
+async def test_without_a_model_or_thinking_the_config_defaults_are_used(
+    cfg: Config, repo: Path
+) -> None:
+    config = replace(cfg, model="mistral-large-4", thinking="high")
+    async with Client(build_server(config, repo)) as client:
+        job_id = await submit_and_finish(client, {"message": "ok"})
+    argv = json.loads((cfg.data_dir / "runs" / f"vibe-run.{job_id}" / "argv.json").read_text())
+    assert argv["opts"]["--model"] == "mistral-large-4"
+    assert "--thinking=high" in argv["args"]
+
+
 async def test_a_fanout_skill_through_the_mcp_looks_like_one_job(
     client: Client, repo: Path
 ) -> None:

@@ -73,6 +73,7 @@ class Manager:
         max_price: float | None = None,
         skill: str | None = None,
         thinking: str | None = None,
+        model: str | None = None,
     ) -> Job:
         """Queue a job and start it right away if a slot is free."""
         if not spec.strip():
@@ -108,6 +109,13 @@ class Manager:
                 f"thinking must match [A-Za-z0-9_-]+ and not start with '-', got {thinking!r}"
             )
 
+        if model is None:
+            model = self.cfg.model
+        elif model.startswith("-") or re.fullmatch(r"[A-Za-z0-9._-]+", model) is None:
+            raise ManagerError(
+                f"model must match [A-Za-z0-9._-]+ and not start with '-', got {model!r}"
+            )
+
         if fan:
             if base_job is not None:
                 raise ManagerError("base_job cannot be combined with a fan-out skill")
@@ -121,6 +129,7 @@ class Manager:
                 scope=job_scope,
                 limits=(max_turns, time_limit, max_price),
                 thinking=thinking,
+                model=model,
             )
 
         job_id = new_id(self.jobs)
@@ -138,6 +147,7 @@ class Manager:
             time_limit=time_limit,
             max_price=max_price,
             thinking=thinking,
+            model=model,
         )
         return self.enqueue(job)
 
@@ -153,6 +163,7 @@ class Manager:
         scope: tuple[str, ...],
         limits: tuple[int, int, float],
         thinking: str,
+        model: str,
     ) -> Job:
         """Queue one read-only reviewer per angle plus the merge job; return the merge job."""
         try:
@@ -175,6 +186,7 @@ class Manager:
             time_limit=time_limit,
             max_price=max_price,
             thinking=thinking,
+            model=model,
             base_ref=base,
             readonly=fan.readonly,
         )
