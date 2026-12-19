@@ -46,6 +46,7 @@ async def test_the_tool_surface_is_small(client: Client) -> None:
     assert sorted(t.name for t in tools) == [
         "vibe_apply",
         "vibe_cancel",
+        "vibe_models",
         "vibe_result",
         "vibe_submit",
         "vibe_wait",
@@ -183,6 +184,18 @@ async def test_vibe_submit_accepts_a_model_and_passes_it_to_vibe(
     assert argv["opts"]["--model"] == "mistral-5-flash"
 
     assert "model" in await call_error(client, "vibe_submit", spec="x", model="-x")
+
+
+async def test_vibe_models_lists_the_models_from_vibes_catalog_cache(
+    client: Client, isolated_home: Path
+) -> None:
+    cache = isolated_home / ".vibe" / "model_catalog_cache.json"
+    cache.parent.mkdir(parents=True)
+    models = [{"id": "mistral-5-0-flash", "parameters": {"reasoning": ["low", "high", "max"]}}]
+    cache.write_text(json.dumps({"k": {"stored_at_timestamp": 1.0, "payload": {"models": models}}}))
+    text = await call(client, "vibe_models")
+    assert "mistral-5-0-flash" in text and "thinking: low, high, max" in text
+    assert "vibe-mcp defaults: model mistral-large-4" in text
 
 
 async def test_without_a_model_or_thinking_the_config_defaults_are_used(

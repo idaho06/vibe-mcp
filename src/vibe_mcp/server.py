@@ -1,4 +1,4 @@
-"""The MCP server: five tools over a Manager.
+"""The MCP server: six tools over a Manager.
 
 Tool descriptions stay terse, because every session pays for them in context tokens.
 """
@@ -13,6 +13,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 
+from vibe_mcp import catalog
 from vibe_mcp import config as config_module
 from vibe_mcp.config import Config
 from vibe_mcp.format import apply_text, conflict_text, result_text, status_line
@@ -104,6 +105,11 @@ def build_server(cfg: Config | None = None, cwd: Path | None = None) -> MCPServe
             model=model,
         )
         return status_line(job)
+
+    @mcp.tool(structured_output=False)
+    async def vibe_models() -> str:
+        """Models Vibe offers, with the thinking levels each accepts and the vibe-mcp defaults."""
+        return catalog.describe(holder["manager"].cfg)
 
     @mcp.tool(structured_output=False)
     @_tool_errors
