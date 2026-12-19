@@ -59,6 +59,15 @@ def test_build_command_passes_the_thinking_level_and_omits_it_by_default(tmp_pat
     assert not any(arg.startswith("--thinking") for arg in plain)
 
 
+def test_build_command_uses_the_job_model_and_falls_back_to_the_config_model(
+    tmp_path: Path,
+) -> None:
+    cmd = build_command(make_job(tmp_path, model="mistral-5-flash"), Config())
+    assert cmd[cmd.index("--model") + 1] == "mistral-5-flash"
+    plain = build_command(make_job(tmp_path), Config(model="glm-5-3"))
+    assert plain[plain.index("--model") + 1] == "glm-5-3"
+
+
 def test_build_command_splits_a_sandbox_command_with_arguments(tmp_path: Path) -> None:
     cmd = build_command(make_job(tmp_path), Config(sandbox_cmd="python '/my dir/fake.py'"))
     assert cmd[:2] == ["python", "/my dir/fake.py"]
