@@ -77,6 +77,12 @@ def test_result_text_reports_changes_and_bookkeeping() -> None:
     assert "no changes" not in text
 
 
+def test_result_text_names_the_model_the_job_ran_with() -> None:
+    text = result_text(finished(model="mistral-5-flash"), Details(), Config())
+    assert "model: mistral-5-flash" in text.splitlines()
+    assert "model:" not in result_text(finished(), Details(), Config())  # an old job file
+
+
 def test_result_text_without_changes_or_message() -> None:
     text = result_text(finished(final_message=""), Details(), Config())
     assert "no changes" in text

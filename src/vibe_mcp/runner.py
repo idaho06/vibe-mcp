@@ -40,7 +40,7 @@ def build_command(job: Job, cfg: Config) -> list[str]:
         "--prompt-file",
         str(job.run_dir / "task.md"),
         "--model",
-        cfg.model,
+        job.model or cfg.model,
         "--auto-approve",
         "--trust",
         "--max-turns",

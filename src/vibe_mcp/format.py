@@ -67,6 +67,8 @@ def result_text(job: Job, details: Details, cfg: Config, *, full: bool = False) 
     if details.added:
         lines.append("added: " + ", ".join(details.added))
     lines.append(f"tokens: {job.tokens}")
+    if job.model:
+        lines.append(f"model: {job.model}")
     if job.reviewers_cost:
         total = job.reviewers_cost + job.cost_usd
         lines.append(

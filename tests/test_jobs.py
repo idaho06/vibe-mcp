@@ -83,6 +83,16 @@ def test_thinking_round_trips_and_an_old_job_file_without_it_loads_as_empty(tmp_
     assert load(job.run_dir).thinking == ""
 
 
+def test_model_round_trips_and_an_old_job_file_without_it_loads_as_empty(tmp_path: Path) -> None:
+    job = make(tmp_path, model="mistral-5-flash")
+    job.save()
+    assert load(job.run_dir).model == "mistral-5-flash"
+    data = json.loads((job.run_dir / "job.json").read_text())
+    del data["model"]  # a job.json written before the model option existed
+    (job.run_dir / "job.json").write_text(json.dumps(data))
+    assert load(job.run_dir).model == ""
+
+
 def test_repo_defaults_to_none(tmp_path: Path) -> None:
     job = make(tmp_path)
     job.save()

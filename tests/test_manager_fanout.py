@@ -180,6 +180,16 @@ async def test_a_fanout_passes_thinking_to_every_reviewer_and_the_merge_job(
     assert all(r.thinking == "xhigh" for r in reviewers_of(mgr, merge))
 
 
+async def test_a_fanout_passes_the_model_to_every_reviewer_and_the_merge_job(
+    make_manager, repo: Path
+) -> None:
+    team_skill(repo)
+    mgr = make_manager()
+    merge = mgr.submit(TASK, skill="team", model="mistral-5-flash")
+    assert merge.model == "mistral-5-flash"
+    assert all(r.model == "mistral-5-flash" for r in reviewers_of(mgr, merge))
+
+
 async def test_project_context_reaches_every_reviewer(make_manager, repo: Path) -> None:
     team_skill(repo)
     (repo / "AGENTS.md").write_text("House rules.\n")

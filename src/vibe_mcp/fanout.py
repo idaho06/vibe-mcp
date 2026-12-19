@@ -114,6 +114,7 @@ def build(
     time_limit: int,
     max_price: float,
     thinking: str,
+    model: str,
     base_ref: str,
     readonly: bool,
 ) -> list[Job]:
@@ -133,6 +134,7 @@ def build(
         "time_limit": time_limit,
         "max_price": max_price,
         "thinking": thinking,
+        "model": model,
     }
     merge_id = fresh_id()
     reviewers = []

@@ -94,6 +94,12 @@ async def test_submit_validation_and_budget_defaults(make_manager, cfg) -> None:
         mgr.submit(spec(), thinking="a b")
     with pytest.raises(ManagerError, match="thinking"):
         mgr.submit(spec(), thinking="")
+    with pytest.raises(ManagerError, match="model"):
+        mgr.submit(spec(), model="-x")
+    with pytest.raises(ManagerError, match="model"):
+        mgr.submit(spec(), model="a b")
+    with pytest.raises(ManagerError, match="model"):
+        mgr.submit(spec(), model="")
     with pytest.raises(ManagerError, match="unknown job"):
         mgr.submit(spec(), base_job="ffffff")
     assert mgr.jobs == {}
@@ -117,6 +123,12 @@ async def test_submit_defaults_thinking_to_the_config_value(make_manager) -> Non
     mgr = make_manager(thinking="low")
     assert mgr.submit(spec()).thinking == "low"
     assert mgr.submit(spec(), thinking="max").thinking == "max"
+
+
+async def test_submit_defaults_the_model_to_the_config_value(make_manager) -> None:
+    mgr = make_manager(model="glm-5-3")
+    assert mgr.submit(spec()).model == "glm-5-3"
+    assert mgr.submit(spec(), model="mistral-5-0-flash").model == "mistral-5-0-flash"
 
 
 async def test_concurrency_limit(make_manager) -> None:
