@@ -66,7 +66,7 @@ server works on the git repository of its working directory and prints `serving 
 stderr at startup; check that line. Do not wrap the command in something that changes directory (for
 example `uv run --directory`; use `uv run --project` instead), or it will serve the wrong repository.
 
-Claude Code asks before using MCP tools. Allow the five tools (named like `mcp__vibe__vibe_submit`)
+Claude Code asks before using MCP tools. Allow the six tools (named like `mcp__vibe__vibe_submit`)
 in its permission settings if you do not want a prompt for each call.
 
 ### Using a different sandbox
@@ -87,14 +87,20 @@ Read `contrib/vibe-sandbox` before you rely on it: it decides what Vibe can see 
 
 | Tool | Purpose |
 |---|---|
-| `vibe_submit(spec, title?, scope?, base_job?, max_turns?, time_limit?, max_price?, skill?, thinking?)` | Queue a task and return its job id at once. `spec` must be complete and self-contained: Vibe sees neither the chat nor your project docs. `skill` names a skill whose instructions go in front of the task (see [Skills](#skills-and-project-context)). `thinking` sets Vibe's `--thinking` level for the job. |
+| `vibe_submit(spec, title?, scope?, base_job?, max_turns?, time_limit?, max_price?, skill?, thinking?, model?)` | Queue a task and return its job id at once. `spec` must be complete and self-contained: Vibe sees neither the chat nor your project docs. `skill` names a skill whose instructions go in front of the task (see [Skills](#skills-and-project-context)). `thinking` sets Vibe's `--thinking` level and `model` the Vibe model for the job; leave them out to use the config defaults. |
 | `vibe_wait(job_ids?, timeout=120, wait_all=false)` | Block until any (or all) of the jobs end, or `timeout` seconds pass. `timeout=0` is a status check. Default: all active jobs. |
-| `vibe_result(job_id, diff=false, full=false)` | Vibe's own summary (unverified), diffstat, added files, scope violations, tokens, cost. `diff=true` adds the capped diff. A summary longer than `max_message_chars` is cut at a line boundary with a count of what was left out; `full=true` returns all of it. |
+| `vibe_result(job_id, diff=false, full=false)` | Vibe's own summary (unverified), diffstat, added files, scope violations, tokens, model, cost. `diff=true` adds the capped diff. A summary longer than `max_message_chars` is cut at a line boundary with a count of what was left out; `full=true` returns all of it. |
+| `vibe_models()` | The models Vibe offers, with the thinking levels each accepts, and the vibe-mcp defaults. Read from Vibe's own catalog cache (`~/.vibe/model_catalog_cache.json`, refreshed whenever Vibe runs), because Vibe has no command that lists models; it is informational, `vibe_submit` does not check against it. |
 | `vibe_cancel(job_id)` | Cancel a queued job or kill a running one. Its worktree is kept. |
 | `vibe_apply(job_id, discard=false)` | Stage the job's changes in your checkout (`git merge --squash`, **no commit**). Conflicts are reported and nothing changes. `discard=true` removes the job's worktree and branch instead. |
 
 Typical flow: `vibe_submit` (one or several jobs) → `vibe_wait` → `vibe_result` → review the diff →
 `vibe_apply` → you run the tests and `git commit`.
+
+**Choosing the model.** Calls that name no model use the config's `model` and `thinking`. To use another
+one, tell Claude in the session ("use mistral 5 flash for the vibe tools", "use glm-5-3 with thinking
+max"); it looks the name up with `vibe_models` and passes `model` (and `thinking`) on each submit. For a
+permanent default, set `model` and `thinking` in the config file below.
 
 ### Scopes and parallel jobs
 
@@ -160,7 +166,7 @@ next job. There are two ways to follow an implementation with a cleanup:
   cannot run in the sandbox, tell it not to run them and run them yourself after `vibe_apply`.
 - **Pick the skill by size:** `simplify` and `code-review` for routine work, `simplify-fanout` and
   `review-fanout` for large or important changes. Fan-out costs several times more.
-- **Allow the five `mcp__vibe__*` tools** in Claude Code's permission settings, or you will be asked
+- **Allow the six `mcp__vibe__*` tools** in Claude Code's permission settings, or you will be asked
   before every call.
 - **Measure.** Each result shows its cost, and `vibe-mcp stats` totals everything. Try two or three real
   tasks before you rely on the savings.
@@ -352,13 +358,13 @@ wrong types are rejected at startup.
 |---|---|---|
 | `isolation` | `"worktree"` | `"worktree"` or `"serial"` |
 | `max_concurrent` | `3` | parallel jobs (forced to 1 in serial mode) |
-| `model` | `"mistral-large-4"` | Vibe model alias |
+| `model` | `"mistral-large-4"` | default Vibe model alias (per-call override: `model`) |
 | `sandbox_cmd` | `"vibe-sandbox"` | sandbox wrapper command (may include arguments) |
 | `data_dir` | `"~/.local/share/vibe-mcp"` | run directories and worktrees |
 | `max_turns` | `200` | default per-job turn budget (per-call override) |
 | `time_limit` | `1800` | default per-job time limit in seconds (per-call override) |
 | `max_price` | `0` | default per-job price cap in dollars; 0 = no cap |
-| `thinking` | `""` | default thinking level passed to Vibe's `--thinking`; empty = the model's default. Only matters for models that list several levels |
+| `thinking` | `""` | default thinking level passed to Vibe's `--thinking` (per-call override: `thinking`); empty = the model's default. Only matters for models that list several levels |
 | `max_message_chars` | `3000` | cap on Vibe's final message in results |
 | `max_diff_bytes` | `20000` | cap on the diff in results |
 | `context_files` | `[]` | repo files whose text is put in front of every task (see [Skills](#skills-and-project-context)) |
